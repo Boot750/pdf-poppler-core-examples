@@ -1,0 +1,14 @@
+{
+  "name": "pdf-poppler-basic-usage",
+  "version": "1.0.0",
+  "description": "Basic example of using pdf-poppler-core",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "pdf-poppler-core": "^0.0.3-beta",
+    "pdf-poppler-binaries-linux": "^0.0.3-beta",
+    "pdf-poppler-binaries-win32": "^0.0.3-beta"
+  }
+}

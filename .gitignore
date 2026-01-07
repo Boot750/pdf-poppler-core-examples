@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Output files
+output/
+*.png
+*.jpg
+*.jpeg
+
+# AWS SAM
+.aws-sam/
+samconfig.toml
+
+# Environment
+.env
+.env.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*

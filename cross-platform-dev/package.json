@@ -1,0 +1,16 @@
+{
+  "name": "pdf-poppler-cross-platform",
+  "version": "1.0.0",
+  "description": "Cross-platform development example - develop on Windows, deploy to Linux",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node index.js"
+  },
+  "dependencies": {
+    "pdf-poppler-core": "^0.0.3-beta",
+    "pdf-poppler-binaries-linux": "^0.0.3-beta",
+    "pdf-poppler-binaries-win32": "^0.0.3-beta",
+    "pdf-poppler-binaries-darwin": "^0.0.3-beta"
+  }
+}

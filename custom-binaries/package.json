@@ -1,0 +1,21 @@
+{
+  "name": "pdf-poppler-custom-binaries",
+  "version": "1.0.0",
+  "description": "Example using custom/system Poppler binaries",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "start:custom": "cross-env POPPLER_BINARY_PATH=/usr/bin node index.js",
+    "start:windows": "cross-env POPPLER_BINARY_PATH=C:\\poppler\\bin node index.js"
+  },
+  "dependencies": {
+    "pdf-poppler-core": "^0.0.3-beta"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3"
+  },
+  "optionalDependencies": {
+    "pdf-poppler-binaries-linux": "^0.0.3-beta",
+    "pdf-poppler-binaries-win32": "^0.0.3-beta"
+  }
+}

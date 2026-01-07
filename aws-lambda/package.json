@@ -1,0 +1,16 @@
+{
+  "name": "pdf-poppler-lambda-example",
+  "version": "1.0.0",
+  "description": "AWS Lambda example for pdf-poppler-core",
+  "main": "handler.js",
+  "scripts": {
+    "build": "npm install --production",
+    "deploy": "sam deploy --guided",
+    "invoke-local": "sam local invoke PdfConverterFunction --event events/test.json",
+    "test": "node test-local.js"
+  },
+  "dependencies": {
+    "pdf-poppler-core": "^0.0.3-beta",
+    "pdf-poppler-binaries-linux": "^0.0.3-beta"
+  }
+}
