@@ -1,6 +1,6 @@
 const path = require('path');
 const fs = require('fs');
-const pdf = require('pdf-poppler-core');
+const { PdfPoppler } = require('pdf-poppler-core');
 
 // Sample PDF file
 const samplePdf = path.join(__dirname, 'sample.pdf');
@@ -14,12 +14,14 @@ if (!fs.existsSync(outputDir)) {
 async function main() {
     console.log('=== pdf-poppler-core Basic Usage Example ===\n');
 
+    // Create a PdfPoppler instance (auto-detects platform)
+    const poppler = new PdfPoppler();
+
     // Show configuration
     console.log('Configuration:');
     console.log('  Platform:', process.platform);
-    console.log('  Binary path:', pdf.path);
-    console.log('  Using custom binaries:', pdf.isCustomBinaries || false);
-    console.log('  Detected version:', pdf.version || 'unknown');
+    console.log('  Binary path:', poppler.getPath());
+    console.log('  Detected version:', poppler.getVersion() || 'unknown');
     console.log();
 
     // Check if sample PDF exists
@@ -32,7 +34,7 @@ async function main() {
     try {
         // Get PDF info
         console.log('1. Getting PDF info...');
-        const info = await pdf.info(samplePdf);
+        const info = await poppler.info(samplePdf);
         console.log('   Title:', info.title || '(none)');
         console.log('   Pages:', info.pages);
         console.log('   Page size:', info.page_size);
@@ -40,7 +42,7 @@ async function main() {
 
         // Convert to PNG
         console.log('2. Converting to PNG...');
-        await pdf.convert(samplePdf, {
+        await poppler.convert(samplePdf, {
             format: 'png',
             out_dir: outputDir,
             out_prefix: 'page',
@@ -54,7 +56,7 @@ async function main() {
 
         // Convert to JPEG
         console.log('3. Converting to JPEG...');
-        await pdf.convert(samplePdf, {
+        await poppler.convert(samplePdf, {
             format: 'jpeg',
             out_dir: outputDir,
             out_prefix: 'page-jpg',
@@ -68,7 +70,7 @@ async function main() {
 
         // Get image data
         console.log('4. Getting embedded image data...');
-        const imgData = await pdf.imgdata(samplePdf);
+        const imgData = await poppler.imgdata(samplePdf);
         console.log('   Found', imgData.length, 'embedded image(s)');
         console.log();
 

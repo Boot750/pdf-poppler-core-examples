@@ -1,24 +1,57 @@
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
+const { PdfPoppler } = require('pdf-poppler-core');
 
-// Show environment configuration before loading pdf-poppler
+// Show environment configuration before creating instance
 console.log('=== Custom Binaries Example ===\n');
 console.log('Environment Variables:');
 console.log('  POPPLER_BINARY_PATH:', process.env.POPPLER_BINARY_PATH || '(not set)');
 console.log('  POPPLER_BINARY_PACKAGE:', process.env.POPPLER_BINARY_PACKAGE || '(not set)');
+console.log('  POPPLER_VERSION:', process.env.POPPLER_VERSION || '(not set)');
+console.log('  POPPLER_PREFER_XVFB:', process.env.POPPLER_PREFER_XVFB || '(not set)');
 console.log();
 
-// Now load pdf-poppler (it reads env vars at load time)
-const pdf = require('pdf-poppler-core');
-
 async function main() {
+    // Create instance - there are multiple ways to configure:
+
+    // Option 1: Using environment variables (reads POPPLER_BINARY_PATH, etc.)
+    const poppler = new PdfPoppler();
+
+    // Option 2: Using explicit binary path
+    // const poppler = PdfPoppler.withBinaryPath('/custom/path/to/poppler/bin');
+
+    // Option 3: Using builder pattern
+    // const config = PdfPoppler.configure()
+    //     .withBinaryPath('/custom/path/to/poppler/bin')
+    //     .withPreferXvfb(false)
+    //     .withVersion('24.02')
+    //     .build();
+    // const poppler = new PdfPoppler(config);
+
+    // Option 4: Using full config object
+    // const poppler = new PdfPoppler({
+    //     binaryPath: '/custom/path/to/poppler/bin',
+    //     preferXvfb: false,
+    //     version: '24.02'
+    // });
+
     // Show resolved configuration
     console.log('Resolved Configuration:');
     console.log('  Platform:', os.platform());
-    console.log('  Binary path:', pdf.path);
-    console.log('  Using custom binaries:', pdf.isCustomBinaries || false);
-    console.log('  Detected version:', pdf.version || 'unknown');
+    console.log('  Binary path:', poppler.getPath());
+    console.log('  Detected version:', poppler.getVersion() || 'unknown');
+    console.log('  Is Lambda:', poppler.isLambdaEnvironment());
+    console.log('  Has bundled Xvfb:', poppler.hasBundledXvfb());
+    console.log();
+
+    // Show full config
+    const config = poppler.getConfig();
+    console.log('Full Config:');
+    console.log('  platform:', config.platform);
+    console.log('  isLambda:', config.isLambda);
+    console.log('  isCI:', config.isCI);
+    console.log('  preferXvfb:', config.preferXvfb);
     console.log();
 
     // Verify binaries exist
@@ -27,7 +60,7 @@ async function main() {
 
     console.log('Binary Check:');
     for (const bin of binaries) {
-        const binPath = path.join(pdf.path, bin + ext);
+        const binPath = path.join(poppler.getPath(), bin + ext);
         const exists = fs.existsSync(binPath);
         console.log(`  ${exists ? '✓' : '✗'} ${bin}${ext}`);
     }
@@ -38,7 +71,7 @@ async function main() {
     if (fs.existsSync(samplePdf)) {
         console.log('Testing Conversion:');
         try {
-            const info = await pdf.info(samplePdf);
+            const info = await poppler.info(samplePdf);
             console.log(`  ✓ PDF has ${info.pages} page(s)`);
 
             const outputDir = path.join(__dirname, 'output');
@@ -46,7 +79,7 @@ async function main() {
                 fs.mkdirSync(outputDir, { recursive: true });
             }
 
-            await pdf.convert(samplePdf, {
+            await poppler.convert(samplePdf, {
                 format: 'png',
                 out_dir: outputDir,
                 out_prefix: 'custom-test',

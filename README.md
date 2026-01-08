@@ -1,5 +1,7 @@
 # pdf-poppler-examples
 
+> **Note:** This repository is currently in development alongside [pdf-poppler-core](https://github.com/Boot750/pdf-poppler-core), which is in beta. After pdf-poppler-core exits its beta stage, this repository will serve as the official location for examples and additional usage documentation.
+
 Example projects demonstrating how to use [pdf-poppler-core](https://github.com/Boot750/pdf-poppler-core) in various environments.
 
 ## Examples

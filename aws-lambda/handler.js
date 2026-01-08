@@ -1,14 +1,21 @@
 const fs = require('fs');
 const path = require('path');
-const pdf = require('pdf-poppler-core');
+const { PdfPoppler } = require('pdf-poppler-core');
+
+// Create a PdfPoppler instance for Lambda WITHOUT xvfb
+// The aws-2 binaries should work without virtual display
+const poppler = new PdfPoppler({
+    isLambda: true,
+    preferXvfb: false
+});
 
 // Lambda handler for PDF conversion
 exports.handler = async (event) => {
     console.log('Event:', JSON.stringify(event, null, 2));
     console.log('Platform:', process.platform);
-    console.log('Binary path:', pdf.path);
-    console.log('Is Lambda:', pdf.isLambda);
-    console.log('Has bundled Xvfb:', pdf.hasBundledXvfb);
+    console.log('Binary path:', poppler.getPath());
+    console.log('Is Lambda:', poppler.isLambdaEnvironment());
+    console.log('Has bundled Xvfb:', poppler.hasBundledXvfb());
 
     try {
         // For this example, we'll use a bundled sample PDF
@@ -29,13 +36,13 @@ exports.handler = async (event) => {
 
         // Get PDF info
         console.log('Getting PDF info...');
-        const info = await pdf.info(samplePdf);
+        const info = await poppler.info(samplePdf);
         console.log('PDF info:', info);
 
         // Convert first page to PNG
         console.log('Converting to PNG...');
         const outputPrefix = `converted-${Date.now()}`;
-        await pdf.convert(samplePdf, {
+        await poppler.convert(samplePdf, {
             format: 'png',
             out_dir: outputDir,
             out_prefix: outputPrefix,
@@ -76,13 +83,12 @@ exports.handler = async (event) => {
                     format: 'png',
                     outputFiles: outputFiles.length
                 },
-                // Include first 100 chars of base64 as proof
-                imagePreview: imageBase64 ? imageBase64.substring(0, 100) + '...' : null,
+                imagePreview: imageBase64,
                 environment: {
                     platform: process.platform,
-                    binaryPath: pdf.path,
-                    isLambda: pdf.isLambda,
-                    hasBundledXvfb: pdf.hasBundledXvfb,
+                    binaryPath: poppler.getPath(),
+                    isLambda: poppler.isLambdaEnvironment(),
+                    hasBundledXvfb: poppler.hasBundledXvfb(),
                     nodeVersion: process.version
                 }
             })

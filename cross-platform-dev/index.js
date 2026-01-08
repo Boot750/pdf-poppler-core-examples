@@ -1,7 +1,7 @@
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
-const pdf = require('pdf-poppler-core');
+const { PdfPoppler } = require('pdf-poppler-core');
 
 async function main() {
     console.log('=== Cross-Platform Development Example ===\n');
@@ -13,13 +13,27 @@ async function main() {
     console.log('  Node.js:', process.version);
     console.log();
 
+    // Create a PdfPoppler instance (auto-detects platform)
+    const poppler = new PdfPoppler();
+
     // Show pdf-poppler configuration
     console.log('pdf-poppler Configuration:');
-    console.log('  Binary path:', pdf.path);
-    console.log('  Is Lambda:', pdf.isLambda);
-    console.log('  Has bundled Xvfb:', pdf.hasBundledXvfb);
-    console.log('  Using custom binaries:', pdf.isCustomBinaries || false);
-    console.log('  Detected version:', pdf.version || 'unknown');
+    console.log('  Binary path:', poppler.getPath());
+    console.log('  Is Lambda:', poppler.isLambdaEnvironment());
+    console.log('  Has bundled Xvfb:', poppler.hasBundledXvfb());
+    console.log('  Detected version:', poppler.getVersion() || 'unknown');
+    console.log();
+
+    // Show available versions
+    console.log('Available Poppler Versions:');
+    const versions = poppler.getAvailableVersions();
+    if (versions.length > 0) {
+        versions.forEach(v => {
+            console.log(`  - ${v.version}${v.hasXvfb ? ' (with xvfb)' : ''}`);
+        });
+    } else {
+        console.log('  (none found)');
+    }
     console.log();
 
     // Show which binary packages are installed
@@ -43,7 +57,7 @@ async function main() {
 
     // Verify binary exists
     const binaryName = os.platform() === 'win32' ? 'pdftocairo.exe' : 'pdftocairo';
-    const binaryPath = path.join(pdf.path, binaryName);
+    const binaryPath = path.join(poppler.getPath(), binaryName);
     console.log('Binary Check:');
     console.log(`  Looking for: ${binaryPath}`);
     console.log(`  Exists: ${fs.existsSync(binaryPath)}`);
@@ -54,7 +68,7 @@ async function main() {
     if (fs.existsSync(samplePdf)) {
         console.log('Testing Conversion:');
         try {
-            const info = await pdf.info(samplePdf);
+            const info = await poppler.info(samplePdf);
             console.log(`  ✓ PDF info: ${info.pages} page(s), ${info.page_size}`);
 
             const outputDir = path.join(__dirname, 'output');
@@ -62,7 +76,7 @@ async function main() {
                 fs.mkdirSync(outputDir, { recursive: true });
             }
 
-            await pdf.convert(samplePdf, {
+            await poppler.convert(samplePdf, {
                 format: 'png',
                 out_dir: outputDir,
                 out_prefix: 'test',

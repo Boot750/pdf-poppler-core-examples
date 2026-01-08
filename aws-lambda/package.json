@@ -10,7 +10,7 @@
     "test": "node test-local.js"
   },
   "dependencies": {
-    "pdf-poppler-core": "^0.0.3-beta",
-    "pdf-poppler-binaries-linux": "^0.0.3-beta"
+    "pdf-poppler-core": "file:./local-packages/pdf-poppler-core",
+    "pdf-poppler-binaries-aws-2": "file:./local-packages/pdf-poppler-binaries-aws-2"
   }
 }
